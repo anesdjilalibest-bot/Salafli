@@ -60,6 +60,7 @@ h2{font-size:1.1rem;font-weight:800;margin:20px 0 8px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 .auth{max-width:420px;margin:8px auto}.auth .btn{width:100%;margin-top:16px}.bg{background:var(--warn);color:#fff;border-radius:10px;font-size:.7rem;line-height:1.5;padding:0 6px;margin-inline-start:4px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 </style>
 </head>
 <body>
@@ -100,11 +101,103 @@ toL:['لديك حساب؟ ادخل','Déjà un compte ? Connecte-toi'],bye:['خ�
 eC:['رمز العمارة غير صحيح.','Code de l’immeuble incorrect.'],
 eA:['تعذّر الدخول. تحقّق من الإيميل وكلمة المرور.','Connexion impossible. Vérifie l’email et le mot de passe.'],
 eS:['تعذّر التسجيل: الإيميل مستعمل أو كلمة المرور قصيرة.','Inscription impossible : email déjà utilisé ou mot de passe trop court.'],
-fill:['أكمل كل الخانات.','Remplis tous les champs.'],load:['جارٍ التحميل…','Chargement…'],err:['حدث خطأ، حاول مجددًا.','Une erreur est survenue, réessaie.']
+fill:['أكمل كل الخانات.','Remplis tous les champs.'],load:['جارٍ التحميل…','Chargement…'],err:['حدث خطأ، حاول مجددًا.','Une erreur est survenue, réessaie.'],
+ns:['الإعدادات','Réglages'],sp:['حسابي','Mon compte'],sa:['المظهر','Apparence'],sl:['اللغة','Langue'],
+sth:['السمة','Thème'],tha:['تلقائي','Auto'],thl:['فاتح','Clair'],thd:['داكن','Sombre'],
+ssz:['حجم الخط','Taille du texte'],szs:['صغير','Petit'],szm:['عادي','Normal'],szl:['كبير','Grand'],
+swa:['إظهار أزرار واتساب','Afficher les boutons WhatsApp'],on:['نعم','Oui'],off:['لا','Non'],
+svp:['حفظ التغييرات','Enregistrer'],saved:['تم الحفظ.','Enregistré.'],
+sab:['عن التطبيق','À propos'],abt:['سلفلي: تبادل أدوات البريكول بين جيران العمارة. اعرني وأعيرك.','Salfli : prêt d’outils de bricolage entre voisins de l’immeuble. Prête-moi, je te prête.']
 };
 const CATS={power:{i:'🔌',l:['كهربائية','Électriques']},hand:{i:'🔨',l:['يدوية','À main']},garden:{i:'🌿',l:['حديقة','Jardin']},measure:{i:'📏',l:['قياس','Mesure']},ladder:{i:'🪜',l:['سلالم','Échelles']},paint:{i:'🎨',l:['دهان','Peinture']}};
 const st={lang:'ar',tab:'b',cat:'all',q:'',open:null,mode:'login',ready:false,signing:false,busy:false,user:null,me:null,tools:[],rin:[],rout:[],draftImg:''};
 try{const l=localStorage.getItem('salfli_lang');if(l==='fr'||l==='ar')st.lang=l}catch(e){}
+st.prefs={theme:'auto',size:16,wa:true};
+try{const p=JSON.parse(localStorage.getItem('salfli_prefs')||'null');if(p)Object.assign(st.prefs,p)}catch(e){}
+function applyPrefs(){const r=document.documentElement;if(st.prefs.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',st.prefs.theme);r.style.fontSize=st.prefs.size+'px';document.body.style.fontSize=st.prefs.size+'px'}
+const savePrefs=()=>{try{localStorage.setItem('salfli_prefs',JSON.stringify(st.prefs))}catch(e){}applyPrefs()};
+const $=s=>document.querySelector(s);
+const L=()=>st.lang==='ar'?0:1;
+const t=k=>S[k][L()];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date().toISOString().slice(0,10);
+const fmt=d=>{try{return new Date(d+'T00:00').toLocaleDateString(st.lang==='ar'?'ar-DZ':'fr-FR',{day:'numeric',month:'long'})}catch(e){return d}};
+const loc=(f,d)=>{const a=st.lang==='ar';const fl=+f===0?(a?'الطابق الأرضي':'Rez-de-chaussée'):(a?'الطابق '+f:'Étage '+f);return fl+(a?'، الباب ':', porte ')+d};
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)}
+const WA='<svg class="wi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+function wbtn(p,m){if(!st.prefs.wa)return'';let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='213'+d.slice(1);
+  return `<a class="wab" href="https://wa.me/${d}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" aria-label="${t('wq')}" title="${t('wq')}">${WA}</a>`}
+const meLoc=()=>loc(st.me.floor,st.me.door);
+const msgQ=o=>st.lang==='ar'?`السلام عليكم ${o.ownerName}، أنا ${st.me.name} (${meLoc()}). هل «${o.name}» متاحة للاستعارة؟ (سلفلي)`:`Salam ${o.ownerName}, c’est ${st.me.name} (${meLoc()}). Est-ce que « ${o.name} » est disponible à l’emprunt ? (Salfli)`;
+const msgR=(r)=>st.lang==='ar'?`السلام عليكم ${r.toName}، أنا ${st.me.name} (${meLoc()}). أريد استعارة «${r.toolName}» حتى ${fmt(r.date)}. (سلفلي)`:`Salam ${r.toName}, c’est ${st.me.name} (${meLoc()}). Je voudrais emprunter « ${r.toolName} » jusqu’au ${fmt(r.date)}. (Salfli)`;
+const msgB=r=>st.lang==='ar'?`السلام عليكم ${r.fromName}، بخصوص طلبك استعارة «${r.toolName}». (سلفلي)`:`Salam ${r.fromName}, à propos de ta demande pour « ${r.toolName} ». (Salfli)`;
+const byTime=(a,b)=>((b.createdAt&&b.createdAt.seconds)||9e9)-((a.createdAt&&a.createdAt.seconds)||9e9);
+
+function card(o){
+  const mine=o.owner===st.user.uid,c=CATS[o.cat]||CATS.hand;
+  const rq=st.rout.find(r=>r.tool===o.id&&(r.status==='wait'||r.status==='ok'));
+  let act;
+  if(mine)act=`<span class="cat">${t('yours')}</span>`;
+  else if(rq)act=`<div class="row"><span class="cat">${t(rq.status==='ok'?'ok':'asked')}</span>${wbtn(o.phone,msgR(rq))}</div>`;
+  else if(st.open===o.id)act=`<label>${t('ret')}<input type="date" id="dt-${o.id}" min="${today}"></label><button class="btn" type="button" data-a="send" data-id="${o.id}">${t('send')}</button>`;
+  else act=`<div class="row"><button class="btn" type="button" data-a="ask" data-id="${o.id}">${t('ask')}</button>${wbtn(o.phone,msgQ(o))}</div>`;
+  return `<article class="card">${o.img?`<img class="ph" src="${esc(o.img)}" alt="${esc(o.name)}">`:`<div class="ic" aria-hidden="true">${c.i}</div>`}<div class="bd"><h3>${esc(o.name)}</h3><p class="mt"><b>${esc(o.ownerName)}</b></p><p class="mt">${loc(o.floor,o.door)}</p>${o.note?`<p class="mt">${esc(o.note)}</p>`:''}<span class="cat">${c.l[L()]}</span><div>${act}</div></div></article>`;
+}
+function listHtml(){
+  const q=st.q.trim().toLowerCase();
+  const a=st.tools.filter(o=>(st.cat==='all'||o.cat===st.cat)&&(!q||String(o.name).toLowerCase().includes(q))).sort((x,y)=>(x.floor-y.floor)||(x.door-y.door));
+  return a.length?a.map(card).join(''):`<p class="empty">${t('nores')}</p>`;
+}
+function myHtml(){
+  const a=st.tools.filter(o=>o.owner===st.user.uid);
+  return a.length?a.map(o=>`<article class="card">${o.img?`<img class="ph" src="${esc(o.img)}" alt="">`:`<div class="ic" aria-hidden="true">${(CATS[o.cat]||CATS.hand).i}</div>`}<div class="bd"><h3>${esc(o.name)}</h3>${o.note?`<p class="mt">${esc(o.note)}</p>`:''}<button class="btn sec" type="button" data-a="del" data-id="${o.id}">${t('del')}</button></div></article>`).join(''):`<p class="empty">${t('emt')}</p>`;
+}
+function reqCard(r,inc){
+  const who=inc?r.fromName:r.toName,lc=inc?loc(r.fromFloor,r.fromDoor):loc(r.toFloor,r.toDoor);
+  const b=(v,k,c)=>`<button class="btn${c?' sec':''}" type="button" data-a="st" data-id="${r.id}" data-v="${v}">${t(k)}</button>`;
+  let btns='';
+  if(inc&&r.status==='wait')btns=b('ok','acc')+b('no','rej',1);
+  else if(inc&&r.status==='ok')btns=b('done','ret2',1);
+  return `<article class="card"><div class="bd"><h3>${esc(r.toolName)}</h3><p class="mt">${esc(who)} — ${lc}</p><p class="mt">${t('ret')}: ${fmt(r.date)}</p><span class="cat">${t(r.status)}</span><div class="row">${btns}${wbtn(inc?r.fromPhone:r.toPhone,inc?msgB(r):msgR(r))}</div></div></article>`;
+}
+function rqHtml(){
+  const f=(a,i)=>a.length?a.slice().sort(byTime).map(r=>reqCard(r,i)).join(''):`<p class="empty">${t('emr')}</p>`;
+  return `<h2>${t('rin')}</h2>${f(st.rin,1)}<h2>${t('rout')}</h2>${f(st.rout,0)}`;
+}
+function navHtml(){
+  const n=st.rin.filter(r=>r.status==='wait').length;
+  return [['b','🧰','nb'],['a','➕','na'],['r','📋','nr'],['s','⚙️','ns']].map(x=>`<button type="button" data-a="tab" data-v="${x[0]}" ${st.tab===x[0]?'aria-current="page"':''}><span aria-hidden="true">${x[1]}</span>${t(x[2])}${x[0]==='r'&&n?`<span class="bg">${n}</span>`:''}</button>`).join('');
+}
+function refresh(){
+  if(!st.me)return;
+  $('#nav').innerHTML=navHtml();
+  if($('#list'))$('#list').innerHTML=listHtml();
+  if($('#strip')){const n=st.tools.filter(o=>o.owner===st.user.uid).length;$('#strip').innerHTML=`<div class="strip ${n?'':'warn'}">${n?t('mine')+n:t('need')}</div>`}
+  if($('#my'))$('#my').innerHTML=myHtml();
+  if($('#rq'))$('#rq').innerHTML=rqHtml();
+}
+function authView(){
+  const s=st.mode==='signup';
+  return `<div class="auth"><h2>${t(s?'signup':'login')}</h2>
+  <label>${t('em')}<input id="em" type="email" autocomplete="email" inputmode="email"></label>
+  <label>${t('pw')}<input id="pw" type="password" autocomplete="${s?'new-password':'current-password'}"></label>
+  ${s?`<label>${t('nm')}<input id="nm" maxlength="30"></label><div class="two"><label>${t('fl')}<input id="fl" type="number" min="0" max="30" inputmode="numeric"></label><label>${t('dr')}<input id="dr" type="number" min="1" max="99" inputmode="numeric"></label></div><label>${t('ph')}<input id="ph" type="tel" inputmode="tel" placeholder="0555 12 34 56"></label><label>${t('cd')}<input id="cd" autocomplete="off"></label>`:''}
+  <button class="btn" type="button" data-a="auth">${t(s?'signup':'login')}</button>
+  <p><button class="chip" type="button" data-a="mode">${t(s?'toL':'toS')}</button></p></div>`;
+}
+const seg=(k,cur,opts)=>`<div class="seg">${opts.map(o=>`<button type="button" class="chip" data-a="pref" data-k="${k}" data-v="${o[0]}" aria-pressed="${String(cur)===String(o[0])}">${o[1]}</button>`).join('')}</div>`;
+function setHtml(){
+  const p=st.prefs,m=st.me;
+  return `<h2>${t('sp')}</h2>
+  <label>${t('nm')}<input id="sn" maxlength="30" value="${esc(m.name)}"></label>
+  <div class="two"><label>${t('fl')}<input id="sf" type="number" min="0" max="30" inputmode="numeric" value="${esc(m.floor)}"></label><label>${t('dr')}<input id="sd" type="number" min="1" max="99" inputmode="numeric" value="${esc(m.door)}"></label></div>
+  <label>${t('ph')}<input id="sp" type="tel" inputmode="tel" value="${esc(m.phone)}"></label>
+  <button class="btn" type="button" data-a="saveme">${t('svp')}</button>
+  <h2>${t('sa')}</h2>
+  <p class="note">${t('sl')}</p>${seg('lang',st.lang,[['ar','العربية'],['fr','Français']])}
+  <p class="note">${t('sth')}</p>${seg('theme',p.theme,[['auto',t('tha')],['light',t('thl')],['dark',t('thd')]])}
+  <p class="note">${t('ssz')}</p>${seg('size',p.size,[[14,t('szs')],[16,t('szm')],[19,t('szl')]])}
+  <p c=='ar')st.lang=l}catch(e){}
 const $=s=>document.querySelector(s);
 const L=()=>st.lang==='ar'?0:1;
 const t=k=>S[k][L()];
